@@ -522,8 +522,9 @@ function uniqItems(o){const seen={};return (o.items||[]).filter(i=>{const k=i.id
 const starTxt=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
 function reviewsHTML(p){
   const R=revCache[p.id];
-  if(R===undefined){revCache[p.id]=null;sb.rpc("fs_reviews_public",{p_product:p.id}).then(r=>{revCache[p.id]=r.error?[]:(r.data||[]);if(st.view==="detail"&&st.detail===p.id)render()});return ""}
-  if(!R||!R.length)return "";
+  if(R===undefined){revCache[p.id]=null;sb.rpc("fs_reviews_public",{p_product:p.id}).then(r=>{revCache[p.id]=r.error?[]:(r.data||[]);if(st.view==="detail"&&st.detail===p.id)render()});return `<div class="revs"><h3>รีวิวจากลูกค้า</h3><p class="muted" style="font-size:13.5px;margin:6px 0 0">กำลังโหลดรีวิว…</p></div>`}
+  if(!R)return `<div class="revs"><h3>รีวิวจากลูกค้า</h3><p class="muted" style="font-size:13.5px;margin:6px 0 0">กำลังโหลดรีวิว…</p></div>`;
+  if(!R.length)return `<div class="revs"><h3>รีวิวจากลูกค้า</h3><div><span class="stars" style="opacity:.35">★★★★★</span> <span class="muted" style="font-size:13px">ยังไม่มีรีวิว</span></div><p class="muted" style="font-size:13.5px;margin:6px 0 0">ซื้อแล้วรีวิวได้ที่ “ออเดอร์ของฉัน” เมื่อได้รับสินค้า</p></div>`;
   const avg=(R.reduce((s,r)=>s+r.rating,0)/R.length).toFixed(1),show=st.revAll===p.id?R:R.slice(0,5);
   return `<div class="revs"><h3>รีวิวจากลูกค้า</h3><div><span style="font-size:22px;font-weight:700">${avg}</span> <span class="stars">${starTxt(Math.round(avg))}</span> <span class="muted" style="font-size:13px">${R.length} รีวิว</span></div>
     ${show.map((r,ri)=>`<div class="rv"><div class="top"><b>คุณ${esc(r.name)}${r.variant?` <span class="muted" style="font-weight:400">· ${esc(r.variant)}</span>`:""}</b><span class="stars">${starTxt(r.rating)}</span></div>
